@@ -1,0 +1,24 @@
+≡ƒô▒ SIMULATING SUBSCRIBER APP LOGIN...
+-----------------------------------------
+[1/2] Attempting to login with mem001@murugan.com / Test@1234...
+node : Γ¥î LOGIN 
+FAILED: { error: 
+'Invalid email or 
+password' }
+At line:1 char:1
++ node demo.js > 
+demo_out.txt 2>&1 ; 
+type demo_out.txt
++ ~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~
+    + CategoryInfo     
+         : 
+NotSpecified: (Γ¥î LOG 
+   IN FAILE... or 
+password'     
+}:String) [], 
+RemoteExc    eption
+    + 
+FullyQualifiedErrorId  
+   : NativeCommandError
+ 

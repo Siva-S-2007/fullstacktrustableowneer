@@ -1,0 +1,18 @@
+--- Starting Verifications ---
+
+[Task 3.1] Testing seed.sql execution...
+Γ£à seed.sql executed successfully without errors.
+
+[Task 2.2] Testing Auth Endpoints...
+-> 1. Signup Owner
+Γ£à Owner signup successful
+-> 2. Signup Subscriber
+Γ£à Subscriber signup successful
+-> 3. Login as Owner
+Γ£à Login successful, access token received
+-> 4. Test Auth Session
+Γ£à Session endpoint working correctly
+-> 5. Test Duplicate Signup
+Γ£à Duplicate signup correctly rejected
+
+Γ£à ALL TASKS VERIFIED SUCCESSFULLY!
