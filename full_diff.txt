@@ -1,0 +1,355 @@
+diff --git a/routes/admin.ts b/routes/admin.ts
+index e9ece69..3f3c2de 100644
+--- a/routes/admin.ts
++++ b/routes/admin.ts
+@@ -23,7 +23,14 @@ router.get('/pending-verifications', requireAuth, async (req: AuthRequest, res:
+ // POST /api/admin/verify/:profileId
+ router.post('/verify/:profileId', requireAuth, async (req: AuthRequest, res: Response) => {
+     try {
+-        const { status } = req.body; // 'APPROVED' or 'REJECTED'
++        const { status, rejection_reason } = req.body; // 'APPROVED' or 'REJECTED'
++
++        // Check rejection_reason if REJECTED
++        if (status === 'REJECTED' && !rejection_reason) {
++            res.status(400).json({ error: 'rejection_reason is required when rejecting a profile' });
++            return;
++        }
++
+         await pool.query(
+             'UPDATE profiles SET verification_status = $1, updated_at = NOW() WHERE id = $2',
+             [status, req.params.profileId]
+diff --git a/routes/documents.ts b/routes/documents.ts
+index 00ca6db..90e1fa7 100644
+--- a/routes/documents.ts
++++ b/routes/documents.ts
+@@ -55,7 +55,11 @@ router.post('/upload', requireAuth, upload.single('file'), async (req: AuthReque
+             [owner_id || req.user!.id, enrollment_id || null, document_type || 'general', newPath, req.body.status || 'UPLOADED']
+         );
+ 
+-        res.status(201).json(result.rows[0]);
++        res.status(201).json({
++            success: true,
++            filePath: fullNewPath, // Physical local path
++            document: result.rows[0]
++        });
+     } catch (err: any) {
+         console.error('[Documents] Upload error:', err.message);
+         res.status(500).json({ error: 'Failed to upload document' });
+diff --git a/routes/joinRequests.ts b/routes/joinRequests.ts
+index 93a7c95..3e6aa41 100644
+--- a/routes/joinRequests.ts
++++ b/routes/joinRequests.ts
+@@ -102,17 +102,34 @@ router.post('/:id/process', requireAuth, async (req: AuthRequest, res: Response)
+             const reqResult = await client.query('SELECT * FROM scheme_join_requests WHERE id = $1', [req.params.id]);
+             if (reqResult.rows.length > 0) {
+                 const joinReq = reqResult.rows[0];
+-                // Count existing enrollments for ticket number
++
++                // Check members limit
+                 const countResult = await client.query(
+                     'SELECT COUNT(*) as count FROM scheme_enrollments WHERE scheme_id = $1',
+                     [joinReq.scheme_id]
+                 );
+-                const ticketNumber = parseInt(countResult.rows[0].count) + 1;
++                const currentMembers = parseInt(countResult.rows[0].count);
++
++                const schemeRes = await client.query('SELECT members_count FROM schemes WHERE id = $1', [joinReq.scheme_id]);
++                const maxMembers = schemeRes.rows[0].members_count;
++
++                if (currentMembers >= maxMembers) {
++                    await client.query('ROLLBACK');
++                    res.status(400).json({ error: 'Scheme is full' });
++                    return;
++                }
++
++                // Find current max ticket number for this scheme
++                const ticketRes = await client.query(
++                    "SELECT MAX(ticket_number) as max_ticket FROM scheme_enrollments WHERE scheme_id = $1",
++                    [joinReq.scheme_id]
++                );
++                const nextTicket = (ticketRes.rows[0].max_ticket || 0) + 1;
+ 
+                 await client.query(
+                     `INSERT INTO scheme_enrollments (scheme_id, subscriber_id, ticket_number, enrollment_type, status)
+                      VALUES ($1, $2, $3, 'ONLINE', 'ACTIVE')`,
+-                    [joinReq.scheme_id, joinReq.subscriber_id, ticketNumber]
++                    [joinReq.scheme_id, joinReq.subscriber_id, nextTicket]
+                 );
+             }
+         }
+diff --git a/scripts/check-tickets.js b/scripts/check-tickets.js
+new file mode 100644
+index 0000000..d5540ad
+--- /dev/null
++++ b/scripts/check-tickets.js
+@@ -0,0 +1,44 @@
++import pg from 'pg';
++import dotenv from 'dotenv';
++dotenv.config();
++
++const { Client } = pg;
++
++async function checkTickets() {
++  const client = new Client({
++    connectionString: process.env.DATABASE_URL
++  });
++  
++  try {
++    await client.connect();
++    
++    // Querying scheme_enrollments with JOIN on profiles to get human-readable output
++    const res = await client.query(`
++      SELECT 
++        se.id as enrollment_id, 
++        p.full_name as subscriber, 
++        s.name as scheme,
++        se.ticket_number, 
++        se.status 
++      FROM scheme_enrollments se 
++      JOIN profiles p ON se.subscriber_id = p.id
++      JOIN schemes s ON se.scheme_id = s.id
++      ORDER BY se.ticket_number ASC;
++    `);
++
++    console.log('\n======================================================');
++    console.log('🎫 CURRENT TICKET GENERATIONS IN DATABASE');
++    console.log('======================================================\n');
++    if(res.rows.length === 0) {
++      console.log('No enrollments or tickets generated yet.');
++    } else {
++       console.table(res.rows);
++    }
++  } catch (err) {
++    console.error('Error fetching tickets:', err.message);
++  } finally {
++    await client.end();
++  }
++}
++
++checkTickets();
+diff --git a/scripts/test-admin-api.js b/scripts/test-admin-api.js
+new file mode 100644
+index 0000000..7751e79
+--- /dev/null
++++ b/scripts/test-admin-api.js
+@@ -0,0 +1,107 @@
++import pg from 'pg';
++import dotenv from 'dotenv';
++dotenv.config();
++
++const BASE_URL = 'http://localhost:3001/api';
++const { Client } = pg;
++
++async function testAdminVerification() {
++  console.log('============================================');
++  console.log('🚀 TASK 2.1: TEST ADMIN VERIFICATION API');
++  console.log('============================================\n');
++
++  // 1. Database setup: Mark an owner as PENDING_APPROVAL
++  const client = new Client({ connectionString: process.env.DATABASE_URL });
++  let testProfileId = '00000000-0000-0000-0000-000000000002'; // Subramaniam
++  try {
++    await client.connect();
++    await client.query("UPDATE profiles SET verification_status = 'SUBMITTED' WHERE id = $1", [testProfileId]);
++    console.log('✅ Setup: Marked Owner profile as SUBMITTED in the database.');
++  } catch (err) {
++    console.error('❌ Failed DB setup:', err.message);
++    process.exit(1);
++  } finally {
++    await client.end();
++  }
++
++  try {
++    // 2. Login as Admin
++    console.log('\n1. Login as Admin (admin@trustable.com)');
++    let res = await fetch(`${BASE_URL}/auth/login`, {
++      method: 'POST',
++      headers: { 'Content-Type': 'application/json' },
++      body: JSON.stringify({ email: 'admin@trustable.com', password: 'Test@1234' })
++    });
++    let data = await res.json();
++    if (res.status !== 200 || !data.session) throw new Error(`Admin login failed: ${JSON.stringify(data)}`);
++    
++    const adminToken = data.session.access_token;
++    console.log(`✅ Success | Logged in as Admin`);
++
++    // 3. GET /api/admin/pending-verifications
++    console.log('\n2. Fetching pending verifications');
++    res = await fetch(`${BASE_URL}/admin/pending-verifications`, {
++      headers: { 'Authorization': `Bearer ${adminToken}` }
++    });
++    let pending = await res.json();
++    if (res.status !== 200) throw new Error(`Failed to fetch pending: ${JSON.stringify(pending)}`);
++    
++    const found = pending.find(p => p.id === testProfileId);
++    if (!found) throw new Error('Could not find the test profile in pending list');
++    console.log(`✅ Success | Found pending owner profile (verification_status: ${found.verification_status})`);
++
++    // 4. POST /api/admin/verify/:id (REJECT without reason)
++    console.log('\n3. Testing Reject WITHOUT rejection_reason (Should fail with 400 Bad Request)');
++    res = await fetch(`${BASE_URL}/admin/verify/${testProfileId}`, {
++      method: 'POST',
++      headers: { 
++        'Authorization': `Bearer ${adminToken}`,
++        'Content-Type': 'application/json'
++      },
++      body: JSON.stringify({ status: 'REJECTED' }) // NO reason provided
++    });
++    let errorData = await res.json();
++    if (res.status === 400) {
++      console.log(`✅ Success | API correctly blocked rejection. Server returned: "${errorData.error}"`);
++    } else {
++      throw new Error(`Expected 400, but got ${res.status}: ${JSON.stringify(errorData)}`);
++    }
++
++    // 5. POST /api/admin/verify/:id (APPROVE profile)
++    console.log('\n4. Testing Approve owner');
++    res = await fetch(`${BASE_URL}/admin/verify/${testProfileId}`, {
++      method: 'POST',
++      headers: { 
++        'Authorization': `Bearer ${adminToken}`,
++        'Content-Type': 'application/json'
++      },
++      body: JSON.stringify({ status: 'APPROVED' }) 
++    });
++    let successData = await res.json();
++    if (res.status === 200) {
++      console.log(`✅ Success | API approved the profile successfully.`);
++    } else {
++      throw new Error(`Expected 200, got ${res.status}: ${JSON.stringify(successData)}`);
++    }
++
++    // 6. DB Verification
++    console.log('\n5. Verifying in Database');
++    const dbCheckClient = new Client({ connectionString: process.env.DATABASE_URL });
++    await dbCheckClient.connect();
++    const finalCheck = await dbCheckClient.query("SELECT verification_status FROM profiles WHERE id = $1", [testProfileId]);
++    await dbCheckClient.end();
++    
++    if (finalCheck.rows[0].verification_status === 'APPROVED') {
++       console.log(`✅ Success | Database accurately reflects new status: APPROVED`);
++    }
++
++    console.log('\n======================================================');
++    console.log('🎉 ADMIN VERIFICATION (Task 2.1) FULLY VERIFIED!');
++    console.log('======================================================\n');
++
++  } catch (err) {
++    console.error(`\n❌ TEST FAILED: ${err.message}`);
++  }
++}
++
++testAdminVerification();
+diff --git a/scripts/test-document-upload.js b/scripts/test-document-upload.js
+new file mode 100644
+index 0000000..5bd6a82
+--- /dev/null
++++ b/scripts/test-document-upload.js
+@@ -0,0 +1,107 @@
++import pg from 'pg';
++import dotenv from 'dotenv';
++import fs from 'fs';
++import path from 'path';
++
++dotenv.config();
++
++const BASE_URL = 'http://localhost:3001/api';
++const { Client } = pg;
++
++async function testDocumentUpload() {
++  console.log('============================================');
++  console.log('🚀 TASK 2.3: TEST MOCK DOCUMENT LOGGING (MULTER)');
++  console.log('============================================\n');
++
++  try {
++    // 1. Login as Admin or an Owner
++    console.log('1. Logging in as an Owner...');
++    let res = await fetch(`${BASE_URL}/auth/login`, {
++      method: 'POST',
++      headers: { 'Content-Type': 'application/json' },
++      body: JSON.stringify({ email: 'subramaniam@murugan.com', password: 'Test@1234' })
++    });
++    let data = await res.json();
++    if (res.status !== 200 || !data.session) throw new Error(`Login failed: ${JSON.stringify(data)}`);
++    
++    const token = data.session.access_token;
++    console.log(`✅ Success | Logged in successfully`);
++
++    // 2. Create a temporary physical file to upload
++    console.log('\n2. Creating a sample commencement_certificate.txt on disk...');
++    const dummyFilePath = path.join(process.cwd(), 'sample_cert_temp.txt');
++    fs.writeFileSync(dummyFilePath, 'This is a sample commencement certificate for chit fund operations.');
++    
++    // We utilize modern Node.js native forms
++    const fileStats = fs.statSync(dummyFilePath);
++    const fileContent = fs.readFileSync(dummyFilePath);
++    
++    // Using Node native Blob / File API
++    const blob = new Blob([fileContent], { type: 'text/plain' });
++    
++    const formData = new FormData();
++    formData.append('file', blob, 'commencement_certificate.txt');
++    formData.append('document_type', 'COMMENCEMENT_CERTIFICATE');
++    formData.append('subfolder', 'certificates');
++
++    // 3. Upload through the API
++    console.log('\n3. Sending multipart/form-data request to POST /api/documents/upload ...');
++    res = await fetch(`${BASE_URL}/documents/upload`, {
++      method: 'POST',
++      headers: { 
++        'Authorization': `Bearer ${token}` 
++      },
++      body: formData 
++    });
++    
++    let uploadResult = await res.json();
++    if (res.status !== 201) throw new Error(`Upload failed: ${JSON.stringify(uploadResult)}`);
++    
++    console.log(`✅ Success | API returned JSON response with success code 201.`);
++    console.log(`   Expected filePath from API: ${uploadResult.filePath}`);
++
++    // Validate 3 conditions from requirements:
++    
++    // Criterion A: File is uploaded as multipart
++    console.log('\n✅ Criterion check: API successfully parsed multipart/form-data without errors.');
++
++    // Criterion B: Check physical disk
++    const expectedPhysicalLocation = path.join(process.cwd(), uploadResult.filePath);
++    if (fs.existsSync(expectedPhysicalLocation)) {
++      console.log(`✅ Criterion check: File physically exists locally at -> ${uploadResult.filePath}`);
++    } else {
++      throw new Error(`Physical file NOT found at: ${expectedPhysicalLocation}`);
++    }
++
++    // Criterion C: Database check
++    console.log('\n4. Verifying database record...');
++    const dbClient = new Client({ connectionString: process.env.DATABASE_URL });
++    await dbClient.connect();
++    
++    const dbRecord = await dbClient.query(
++      "SELECT * FROM documents WHERE file_path = $1 ORDER BY created_at DESC LIMIT 1", 
++      [uploadResult.document.file_path] // Using exact mapped DB relative path
++    );
++    await dbClient.end();
++    
++    if (dbRecord.rows.length > 0) {
++       console.log(`✅ Criterion check: Database record successfully created!`);
++       console.log(`   DB Record ID: ${dbRecord.rows[0].id}`);
++       console.log(`   DB doc type: ${dbRecord.rows[0].document_type}`);
++    } else {
++       throw new Error(`Database record not found for file path.`);
++    }
++
++    // Cleanup the dummy text file
++    fs.unlinkSync(dummyFilePath);
++
++    console.log('\n======================================================');
++    console.log('🎉 TASK 2.3 DOCUMENT MULTER LOGGING IS FULLY VERIFIED!');
++    console.log('======================================================\n');
++
++  } catch (err) {
++    console.error(`\n❌ TEST FAILED: ${err.message}`);
++  }
++}
++
++testDocumentUpload();

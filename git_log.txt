@@ -1,0 +1,62 @@
+commit 497b9db91e594b4601f82500094659430e4d201d
+Author: JayashreeMurugan13 <jshreemurugan@gmail.com>
+Date:   Thu Apr 2 21:46:21 2026 +0530
+
+    feat: complete backend tasks 2.1 logic, 2.2 tickets, 2.3 documents
+
+M	routes/admin.ts
+M	routes/documents.ts
+M	routes/joinRequests.ts
+A	scripts/check-tickets.js
+A	scripts/test-admin-api.js
+A	scripts/test-document-upload.js
+
+commit 25cec744fedfd22e47d927da1be9a47ccc67667e
+Author: JayashreeMurugan13 <jshreemurugan@gmail.com>
+Date:   Mon Mar 30 23:09:31 2026 +0530
+
+    feat: automate database setup and API tests
+
+A	demo.js
+A	demo_out.txt
+A	hash.txt
+A	node_out.txt
+A	out.txt
+M	package.json
+A	scripts/check-db.js
+A	scripts/db-reset.bat
+A	scripts/db-reset.js
+A	scripts/db-reset.sh
+A	scripts/db-seed.js
+A	scripts/db-setup.bat
+A	scripts/db-setup.js
+A	scripts/db-setup.sh
+A	scripts/test-api.js
+M	seed.sql
+A	verify-tasks.js
+A	verify_output.txt
+
+commit 317f502263e5f4cce9a97c3aceeba45348de6c85
+Author: JayashreeMurugan13 <jshreemurugan@gmail.com>
+Date:   Sat Mar 28 16:44:01 2026 +0530
+
+    Task 2 & 3: Verify DB connection, auth endpoints, and seed data
+
+A	seed.sql
+
+commit f778042fe061c6eac4c39f12b89d615487840ba9
+Merge: d4dccc1 0904480
+Author: trustabledevteam <trustabledevteam@gmail.com>
+Date:   Fri Mar 27 22:02:26 2026 +0530
+
+    Merge pull request #1 from trustabledevteam/feat/gaurav-database-setup
+    
+    Feat/gaurav database setup
+
+commit 0904480d5aa7f7563fd10c2811c6596bc8edbda1
+Author: GvGmVR <10c04gaurav@gmail.com>
+Date:   Fri Mar 27 21:59:59 2026 +0530
+
+    Complete DB constraint test suite with full validation and cascade checks
+
+A	scripts/db-test.sql

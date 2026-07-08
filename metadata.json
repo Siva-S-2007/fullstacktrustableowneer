@@ -1,0 +1,8 @@
+{
+  "name": "Trustable Backend",
+  "description": "The high-performance Express backend engine powering real-time chit-fund actions, smart auctions, eKYC integration, compliance rules, and payment gateways.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

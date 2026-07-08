@@ -1,0 +1,114 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Razorpay Test Checkout</title>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <style>
+    body { font-family: -apple-system, system-ui, sans-serif; padding: 2rem; max-width: 680px; margin: 0 auto; }
+    label { display:block; margin: 0.75rem 0 0.25rem; font-size: 13px; color:#444; }
+    input { width: 100%; padding: 0.5rem; font-family: monospace; font-size: 13px; box-sizing: border-box; }
+    button { margin-top: 1.5rem; padding: 0.75rem 1.5rem; background:#2D3FE7; color:#fff; border:0; border-radius:6px; font-size:15px; cursor:pointer; }
+    button:hover { background:#1F2BC4; }
+    pre { background:#f4f4f4; padding: 1rem; margin-top:1.5rem; border-radius:6px; font-size:12px; white-space:pre-wrap; word-break:break-all; }
+    .ok { color:#1a7f3e; } .err { color:#c0392b; }
+  </style>
+</head>
+<body>
+  <h2>Trustable — Razorpay Test Checkout</h2>
+  <p>Paste the values from your PAY-03 response, then click "Pay".</p>
+
+  <label>API Base URL</label>
+  <input id="apiBase" value="http://localhost:3001">
+
+  <label>Access Token (Bearer)</label>
+  <input id="token" placeholder="eyJhbGci...">
+
+  <label>payment_id (from PAY-03 response)</label>
+  <input id="paymentId" placeholder="409438d8-e32b-...">
+
+  <label>gateway_order_id (from PAY-03 response)</label>
+  <input id="orderId" placeholder="order_SrZj5VsVl4HCff">
+
+  <label>gateway_key (rzp_test_...)</label>
+  <input id="keyId" placeholder="rzp_test_SrZQiDSrulo3Lr">
+
+  <label>Amount (paise)</label>
+  <input id="amount" value="500000">
+
+  <button onclick="pay()">Pay with Razorpay Test Card</button>
+
+  <pre id="log">Logs will appear here...</pre>
+
+<script>
+function log(msg, cls) {
+  const el = document.getElementById('log');
+  const span = document.createElement('div');
+  if (cls) span.className = cls;
+  span.textContent = '[' + new Date().toLocaleTimeString() + '] ' + msg;
+  el.appendChild(span);
+}
+
+function pay() {
+  const apiBase   = document.getElementById('apiBase').value.trim();
+  const token     = document.getElementById('token').value.trim();
+  const paymentId = document.getElementById('paymentId').value.trim();
+  const orderId   = document.getElementById('orderId').value.trim();
+  const keyId     = document.getElementById('keyId').value.trim();
+  const amount    = parseInt(document.getElementById('amount').value, 10);
+
+  if (!token || !paymentId || !orderId || !keyId) {
+    log('Fill all fields first.', 'err'); return;
+  }
+
+  const options = {
+    key: keyId,
+    amount: amount,
+    currency: 'INR',
+    name: 'Trustable Test',
+    description: 'PAY-04 + webhook test',
+    order_id: orderId,
+    handler: async function (response) {
+      // This fires after Razorpay confirms the payment client-side.
+      log('Razorpay returned: ' + JSON.stringify(response), 'ok');
+      log('Calling PAY-04 confirm...');
+
+      try {
+        const r = await fetch(apiBase + '/api/payments/' + paymentId + '/confirm', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify({
+            razorpay_order_id:   response.razorpay_order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature:  response.razorpay_signature
+          })
+        });
+        const json = await r.json();
+        if (r.ok) {
+          log('PAY-04 SUCCESS: ' + JSON.stringify(json), 'ok');
+        } else {
+          log('PAY-04 FAILED (' + r.status + '): ' + JSON.stringify(json), 'err');
+        }
+      } catch (e) {
+        log('Network error calling PAY-04: ' + e.message, 'err');
+      }
+    },
+    modal: {
+      ondismiss: function () { log('Checkout dismissed by user.', 'err'); }
+    },
+    theme: { color: '#2D3FE7' }
+  };
+
+  log('Opening Razorpay Checkout for ' + orderId + '...');
+  const rzp = new Razorpay(options);
+  rzp.on('payment.failed', function (resp) {
+    log('Razorpay payment.failed: ' + JSON.stringify(resp.error), 'err');
+  });
+  rzp.open();
+}
+</script>
+</body>
+</html>

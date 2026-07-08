@@ -1,0 +1,39 @@
+commit 497b9db91e594b4601f82500094659430e4d201d
+Author: JayashreeMurugan13 <jshreemurugan@gmail.com>
+Date:   Thu Apr 2 21:46:21 2026 +0530
+
+    feat: complete backend tasks 2.1 logic, 2.2 tickets, 2.3 documents
+
+ routes/admin.ts                 |   9 +++-
+ routes/documents.ts             |   6 ++-
+ routes/joinRequests.ts          |  23 +++++++--
+ scripts/check-tickets.js        |  44 +++++++++++++++++
+ scripts/test-admin-api.js       | 107 ++++++++++++++++++++++++++++++++++++++++
+ scripts/test-document-upload.js | 107 ++++++++++++++++++++++++++++++++++++++++
+ 6 files changed, 291 insertions(+), 5 deletions(-)
+
+commit 25cec744fedfd22e47d927da1be9a47ccc67667e
+Author: JayashreeMurugan13 <jshreemurugan@gmail.com>
+Date:   Mon Mar 30 23:09:31 2026 +0530
+
+    feat: automate database setup and API tests
+
+ demo.js              |  58 +++++++++++++++
+ demo_out.txt         | Bin 0 -> 1070 bytes
+ hash.txt             |   1 +
+ node_out.txt         |   3 +
+ out.txt              | Bin 0 -> 3940 bytes
+ package.json         |   4 +-
+ scripts/check-db.js  |  39 +++++++++++
+ scripts/db-reset.bat |  18 +++++
+ scripts/db-reset.js  |  65 +++++++++++++++++
+ scripts/db-reset.sh  |  22 ++++++
+ scripts/db-seed.js   |  22 ++++++
+ scripts/db-setup.bat |  13 ++++
+ scripts/db-setup.js  |  62 ++++++++++++++++
+ scripts/db-setup.sh  |  16 +++++
+ scripts/test-api.js  | 194 +++++++++++++++++++++++++++++++++++++++++++++++++++
+ seed.sql             |   6 +-
+ verify-tasks.js      | 107 ++++++++++++++++++++++++++++
+ verify_output.txt    | Bin 0 -> 1038 bytes
+ 18 files changed, 626 insertions(+), 4 deletions(-)
