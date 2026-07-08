@@ -1,0 +1,10 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- Legacy v1: installment_schedules (BIGSERIAL, FK to subscriptions)
+-- + installment_payments — incompatible with current schema.
+-- Current schema: installment_schedules (UUID PK, FK to scheme_enrollments).
+-- Running this file would create a DUPLICATE conflicting table definition.
+--
+-- The single source of truth is: /schema.sql
+-- ============================================================

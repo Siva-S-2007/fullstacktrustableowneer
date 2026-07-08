@@ -1,0 +1,12 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- Legacy v1: auction_events, auction_bids, auction_results,
+-- draw_of_lots_records, auction_minutes — all BIGSERIAL keyed
+-- on chit_groups(id) and users(id).
+-- Current schema: auctions + bids + proxy_bids tables (UUID PKs)
+-- keyed on schemes(id) and scheme_enrollments(id).
+-- Running this file would crash on missing dependency tables.
+--
+-- The single source of truth is: /schema.sql
+-- ============================================================

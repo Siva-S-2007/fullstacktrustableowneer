@@ -1,0 +1,9 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- Legacy v1: user_profiles as a separate table keyed on BIGINT users(id).
+-- Current schema: all profile fields are merged directly into profiles (UUID PK).
+-- Running this file would fail (users table doesn't exist) and is wrong anyway.
+--
+-- The single source of truth is: /schema.sql
+-- ============================================================

@@ -1,0 +1,11 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- This file is a stale full-schema snapshot (pre-v2).
+-- It was superseded by the root-level schema.sql which is the
+-- canonical, route-verified single source of truth.
+--
+-- The single source of truth is: /schema.sql
+-- To set up the database run:
+--   psql -U postgres -d trustable -f schema.sql
+-- ============================================================

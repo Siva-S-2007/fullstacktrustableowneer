@@ -1,0 +1,12 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- This file is from the legacy v1 schema (BIGSERIAL / users table).
+-- It conflicts with the current schema which uses:
+--   Table : profiles  (UUID PK)
+--   Replaces: users   (BIGSERIAL PK)
+--
+-- The single source of truth is: /schema.sql
+-- To set up the database run:
+--   psql -U postgres -d trustable -f schema.sql
+-- ============================================================

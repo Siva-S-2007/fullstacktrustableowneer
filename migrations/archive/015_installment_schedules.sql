@@ -1,0 +1,10 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- installment_schedules (UUID version) is now defined directly
+-- inside schema.sql under the SUPPLEMENTAL TABLES section.
+-- Running this file would hit a "relation already exists" no-op
+-- at best, or a constraint conflict at worst.
+--
+-- The single source of truth is: /schema.sql
+-- ============================================================

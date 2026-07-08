@@ -1,0 +1,10 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- Phase1 draft: users + otp_verifications tables (UUID PKs,
+-- FK to users not profiles).
+-- Current schema: profiles table replaces users entirely.
+-- Running this would create a conflicting users table.
+--
+-- The single source of truth is: /schema.sql
+-- ============================================================

@@ -1,0 +1,10 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- Phase1 draft: chit_schemes table (owner_id/company_id → users/companies).
+-- Current schema: schemes table replaces chit_schemes entirely.
+-- chit_schemes does not exist in the live DB; routes use schemes.
+-- Running this would create a conflicting chit_schemes table.
+--
+-- The single source of truth is: /schema.sql
+-- ============================================================

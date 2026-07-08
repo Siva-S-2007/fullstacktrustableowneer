@@ -1,0 +1,12 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- Legacy v1: chit_groups, subscriptions, subscription_applications,
+-- subscription_status_history — all BIGSERIAL keyed on users(id)
+-- and chit_schemes(id).
+-- Current schema: scheme_enrollments table (UUID) → schemes, profiles.
+-- None of these v1 tables exist in the live DB.
+-- Running this file would crash on missing dependency tables.
+--
+-- The single source of truth is: /schema.sql
+-- ============================================================

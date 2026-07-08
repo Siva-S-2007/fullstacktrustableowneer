@@ -1,0 +1,11 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- Legacy v1: payout_requests + payout_transactions (BIGSERIAL,
+-- keyed on auction_results + subscriptions + users).
+-- Current schema: payouts + dividend_transfers tables (UUID PKs)
+-- keyed on auctions + scheme_enrollments.
+-- Running this file would crash on missing dependency tables.
+--
+-- The single source of truth is: /schema.sql
+-- ============================================================

@@ -1,0 +1,11 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- Legacy v1: kyc_records, kyc_documents, bank_accounts, nominees,
+-- uidai_consent_logs — all keyed on BIGINT users(id).
+-- Current schema: KYC fields are columns on profiles; consent
+-- uses consent_records table with UUID profile_id FK.
+-- Running this file would crash on missing users table.
+--
+-- The single source of truth is: /schema.sql
+-- ============================================================

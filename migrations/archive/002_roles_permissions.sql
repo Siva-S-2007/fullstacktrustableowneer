@@ -1,0 +1,9 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- Legacy v1: roles + user_roles tables keyed on BIGINT users(id).
+-- Current schema uses profiles (UUID) with an inline role column.
+-- These tables (roles, user_roles) do not exist in the live DB.
+--
+-- The single source of truth is: /schema.sql
+-- ============================================================

@@ -1,0 +1,15 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- Phase1 draft: payment_transactions, reminders, compliance_items,
+-- audit_log — all using FK → users(id), chit_schemes(id),
+-- subscriptions(id), documents(id) which do not exist in the live DB.
+-- Current schema: these domains use profiles(id), schemes(id),
+-- scheme_enrollments(id) and are defined directly in schema.sql.
+-- Running this would crash on missing dependency tables or create
+-- duplicate conflicting table definitions.
+--
+-- The single source of truth is: /schema.sql
+-- To set up the database run:
+--   psql -U postgres -d trustable -f schema.sql
+-- ============================================================

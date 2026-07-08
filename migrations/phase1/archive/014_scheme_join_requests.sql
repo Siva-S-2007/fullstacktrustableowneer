@@ -1,0 +1,13 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- Phase1 draft: scheme_join_requests table using FK → chit_schemes(id)
+-- and users(id). Current schema: join_requests table uses FK →
+-- schemes(id) and profiles(id) — completely different table name
+-- and FK targets. Running this would crash on missing dependency
+-- tables and create a duplicate conflicting table.
+--
+-- The single source of truth is: /schema.sql
+-- To set up the database run:
+--   psql -U postgres -d trustable -f schema.sql
+-- ============================================================

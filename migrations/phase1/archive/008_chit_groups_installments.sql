@@ -1,0 +1,11 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- Phase1 draft: chit_groups + installment_schedules (FK → chit_schemes
+-- and subscriptions). Current schema: installment_schedules uses
+-- enrollment_id → scheme_enrollments. chit_groups do not exist.
+-- Running this would crash on missing dependency tables and create
+-- a DUPLICATE installment_schedules with wrong FKs.
+--
+-- The single source of truth is: /schema.sql
+-- ============================================================

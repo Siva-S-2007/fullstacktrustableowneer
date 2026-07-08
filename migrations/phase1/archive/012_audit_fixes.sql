@@ -1,0 +1,12 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- Phase1 draft: supplemental indexes for user_sessions, otp_verifications,
+-- roles, user_roles, kyc_records — none of which exist in the live DB
+-- under these names (current schema: profiles, not users; no roles table).
+-- Running this would crash with "relation does not exist" errors.
+--
+-- The single source of truth is: /schema.sql
+-- To set up the database run:
+--   psql -U postgres -d trustable -f schema.sql
+-- ============================================================

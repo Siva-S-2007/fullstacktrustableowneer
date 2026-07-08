@@ -1,0 +1,11 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- Legacy v1: payment_transactions table (BIGSERIAL, FK to users + subscriptions).
+-- Current schema: transactions table (UUID PK, FK to schemes + scheme_enrollments).
+-- These are completely different structures. Routes use transactions, not
+-- payment_transactions.
+-- Running this file would crash on missing users table.
+--
+-- The single source of truth is: /schema.sql
+-- ============================================================

@@ -1,0 +1,10 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- Phase1 draft: companies table with owner_id → users(id).
+-- Current schema: companies.owner_id → profiles(id).
+-- Running this would crash on missing users table and create
+-- a duplicate companies table with wrong FK.
+--
+-- The single source of truth is: /schema.sql
+-- ============================================================

@@ -1,0 +1,9 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- Phase1 draft: user_profiles as a separate table (FK to users(id)).
+-- Current schema: all profile fields are columns on profiles table.
+-- Running this would crash on missing users table.
+--
+-- The single source of truth is: /schema.sql
+-- ============================================================

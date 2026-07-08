@@ -1,0 +1,11 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- Phase1 draft: documents, default_notices, notifications, messages —
+-- all using FK → users(id) and chit_schemes(id).
+-- Current schema: these tables use FK → profiles(id) and schemes(id).
+-- Running this would crash on missing users/chit_schemes tables or
+-- create duplicate conflicting table definitions.
+--
+-- The single source of truth is: /schema.sql
+-- ============================================================

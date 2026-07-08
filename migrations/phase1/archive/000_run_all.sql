@@ -1,0 +1,9 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- This was phase1's standalone migration runner.
+-- It is superseded by migrations/phase1/000_run_all.sql
+-- which simply delegates to the root schema.sql.
+--
+-- The single source of truth is: /schema.sql
+-- ============================================================

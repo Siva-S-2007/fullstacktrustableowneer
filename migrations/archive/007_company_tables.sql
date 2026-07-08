@@ -1,0 +1,11 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- Legacy v1: companies_v2 + owner_profiles + company_documents,
+-- all keyed on BIGINT users(id).
+-- Current schema: companies table with UUID owner_id → profiles(id).
+-- companies_v2 / owner_profiles do not exist in the live DB.
+-- Running this file would crash on missing users table.
+--
+-- The single source of truth is: /schema.sql
+-- ============================================================

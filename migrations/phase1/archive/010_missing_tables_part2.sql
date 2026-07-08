@@ -1,0 +1,15 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- Phase1 draft: subscription_applications, subscription_status_history,
+-- installment_payments, nach_mandates, auction_events, auction_results,
+-- draw_of_lots_records, auction_minutes, payout_requests,
+-- payout_security_verifications, guarantor_records, payout_transactions,
+-- transfer_requests, substitution_requests, document_versions,
+-- document_signatures, document_approvals, legal_approvals,
+-- statutory_filings, notification_reads — all using FK → users(id),
+-- chit_schemes(id), subscriptions(id), auction_events(id).
+-- None of these table structures match the live DB schema.
+--
+-- The single source of truth is: /schema.sql
+-- ============================================================

@@ -1,0 +1,10 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- Phase1 draft: subscriptions table (FK → chit_schemes + users).
+-- Current schema: scheme_enrollments replaces subscriptions entirely.
+-- subscriptions/chit_schemes do not exist in the live DB.
+-- Running this would crash on missing dependency tables.
+--
+-- The single source of truth is: /schema.sql
+-- ============================================================

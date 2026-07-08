@@ -1,0 +1,10 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- These composite indexes are now defined directly inside schema.sql
+-- (in the INDEXES section and supplemental tables section).
+-- Running this file is safe but redundant — schema.sql already
+-- creates all of these with IF NOT EXISTS guards.
+--
+-- The single source of truth is: /schema.sql
+-- ============================================================

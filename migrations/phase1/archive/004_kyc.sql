@@ -1,0 +1,9 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- Phase1 draft: kyc_records table (FK to users(id)).
+-- Current schema: KYC fields are columns on profiles table.
+-- Running this would crash on missing users table.
+--
+-- The single source of truth is: /schema.sql
+-- ============================================================

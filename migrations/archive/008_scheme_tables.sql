@@ -1,0 +1,11 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- Legacy v1: chit_schemes + scheme_readiness_gates + scheme_documents,
+-- all using BIGSERIAL PKs with FK to companies_v2(id) and users(id).
+-- Current schema: schemes table (UUID PK) → companies(id), profiles(id).
+-- chit_schemes / companies_v2 do not exist in the live DB.
+-- Running this file would crash with FK violations.
+--
+-- The single source of truth is: /schema.sql
+-- ============================================================

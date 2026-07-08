@@ -1,0 +1,17 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- Phase1 draft: conversations, conversation_members, message_reads,
+-- support_tickets, support_ticket_replies, admin_actions, settings,
+-- master_states, master_occupations, master_relationships,
+-- master_document_types, master_payment_modes, master_security_types —
+-- all using FK → users(id) and chit_schemes(id)/subscriptions(id).
+-- Current schema: these tables use FK → profiles(id) and schemes(id),
+-- or are defined directly in schema.sql with correct structure.
+-- Running this would crash on missing dependency tables or create
+-- duplicate conflicting definitions.
+--
+-- The single source of truth is: /schema.sql
+-- To set up the database run:
+--   psql -U postgres -d trustable -f schema.sql
+-- ============================================================

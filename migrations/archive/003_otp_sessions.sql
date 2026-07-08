@@ -1,0 +1,9 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- Legacy v1: otp_verifications + user_sessions keyed on BIGINT users(id).
+-- Current schema handles OTP in-memory (routes/auth.ts otpStore).
+-- user_sessions table does not exist in the live DB.
+--
+-- The single source of truth is: /schema.sql
+-- ============================================================

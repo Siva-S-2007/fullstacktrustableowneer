@@ -1,0 +1,10 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- These gateway columns (gateway_order_id, gateway_payment_id)
+-- are now defined directly inside the transactions CREATE TABLE
+-- in schema.sql. This ALTER TABLE patch is no longer needed and
+-- would error if run against a fresh DB where the columns already exist.
+--
+-- The single source of truth is: /schema.sql
+-- ============================================================

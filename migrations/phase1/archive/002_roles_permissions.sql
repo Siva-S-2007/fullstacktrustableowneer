@@ -1,0 +1,9 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- Phase1 draft: roles + user_roles tables (FK to users(id)).
+-- Current schema: role is a single column on profiles table.
+-- roles / user_roles tables do not exist in the live DB.
+--
+-- The single source of truth is: /schema.sql
+-- ============================================================

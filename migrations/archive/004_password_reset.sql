@@ -1,0 +1,9 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- Legacy v1: password_reset_tokens keyed on BIGINT users(id).
+-- Current schema uses password_resets table with UUID profile_id FK.
+-- Running this file would create a duplicate conflicting table.
+--
+-- The single source of truth is: /schema.sql
+-- ============================================================

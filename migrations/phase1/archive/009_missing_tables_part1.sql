@@ -1,0 +1,13 @@
+-- ============================================================
+-- ARCHIVED — DO NOT RUN
+-- ============================================================
+-- Phase1 draft: 20 supplemental tables (user_sessions, password_reset_tokens,
+-- permissions, role_permissions, subscriber_profiles, owner_profiles,
+-- admin_profiles, uidai_consent_logs, kyc_documents, bank_accounts,
+-- nominees, company_documents, company_approvals, scheme_readiness_gates,
+-- and more) — all using FK → users(id), chit_schemes(id), subscriptions(id).
+-- None of these tables exist in the live DB under these structures.
+-- Running this would crash on missing dependency tables.
+--
+-- The single source of truth is: /schema.sql
+-- ============================================================
